@@ -2,267 +2,471 @@
 Question: do banks tagged BURNING or IGNITING see bigger rises in their CRE nonaccrual rate over the next h quarters than other banks in the same >= 250% cohort, and do the tags beat the plain 300% concentration rule?
 Outcome: nonaccrual rate h quarters later minus at the as-of quarter (bp). A missing or null quarter gives a null outcome, counted and excluded, never read as zero.
 Tags use only data up to each as-of quarter (current rules). Interval: 95% bootstrap of the median difference, resampling whole banks (2000 resamples, seed 20260926).
-LIMITS: names are today's KRE constituents only (survivorship: banks that failed or left KRE earlier are absent); banks.csv holds today's FDIC figures incl. later call-report amendments; overlapping quarters of one bank are not independent; one stress episode.
-N KRE names in banks.csv: 167
+LIMITS: names are the KRE constituents pulled since the 2026-07-12 rebuild; a name that later left KRE keeps its earlier quarters (e.g. Webster, Northfield), but banks that failed or left KRE before the rebuild are absent (survivorship); banks.csv holds today's FDIC figures incl. later call-report amendments; overlapping quarters of one bank are not independent; one stress episode.
+N names in banks.csv: 169 over all quarters | 167 in the latest quarter (20260630)
+N company-quarters with charge-offs left blank because a bank in the starting loan base has no charge-off row then (B15): 7 - BANCFIRST CORP 20191231 (58483); BANCFIRST CORP 20220630 (57414); BANCFIRST CORP 20220930 (57414); BANCFIRST CORP 20221231 (57414); FIRST BUSEY CORP 20190630 (1039); FIRST BUSEY CORP 20190930 (1039); WINTRUST FINANCIAL CORP 20241231 (34618)
 
 ======================================================================
 === HORIZON 4 QUARTERS ===
 As-of quarters: 20220331..20250630 (N 14; first = first full 13-quarter window, last = latest with 4 later quarters)
-N cohort observations: 993 | with outcome: 993 | null outcome: 0 | distinct banks: 90
+N cohort observations: 1029 | with outcome: 1029 | null outcome: 0 | distinct banks: 93
 
 --- OUTCOME BY TAG (pooled over as-of quarters) ---
   group                   N obs  banks  median bp   mean bp   rising
-  BURNING                   283     58       -7.5      -2.7      39%
-  IGNITING                    9      6       +1.8     +14.4      89%
-  SMOLDERING                217     50       +6.9     +26.7      61%
-  QUIET                     484     74       +7.1     +22.1      74%
+  BURNING                   282     60       -7.5      -3.7      39%
+  IGNITING                   11      7       +1.8     +39.7      91%
+  SMOLDERING                235     51       +7.4     +29.8      61%
+  QUIET                     501     75       +7.1     +20.3      74%
   NO-DATA                     0      0       NULL      NULL     NULL
-  cohort, all tags          993     90       +3.9     +16.0      61%
+  cohort, all tags         1029     93       +4.1     +16.1      62%
 
 --- TESTS ---
 
   1. Tags, >= 250% cohort: BURNING+IGNITING vs SMOLDERING+QUIET (NO-DATA excluded: 0 obs)
-    N flagged 292 obs / 60 banks | N rest 701 obs / 86 banks
-    median difference -13.4 bp, 95% interval [-22.6, -6.8] (2000/2000 resamples usable) -> flagged banks deteriorated LESS (interval below 0)
+    N flagged 293 obs / 62 banks | N rest 736 obs / 90 banks
+    median difference -13.4 bp, 95% interval [-23.4, -6.5] (2000/2000 resamples usable) -> flagged banks LOWER than the rest (interval below 0)
 
   2. 300% rule, same cohort: > 300% vs 250-300%
-    N flagged 487 obs / 53 banks | N rest 506 obs / 68 banks
-    median difference +3.5 bp, 95% interval [-1.5, +8.4] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+    N flagged 508 obs / 54 banks | N rest 521 obs / 70 banks
+    median difference +2.8 bp, 95% interval [-2.9, +7.3] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
 
   3. 300% rule, all names: > 300% vs <= 300%
-    N flagged 487 obs / 53 banks | N rest 1783 obs / 143 banks
-    median difference +5.3 bp, 95% interval [+0.8, +10.3] (2000/2000 resamples usable) -> flagged banks deteriorated MORE (interval above 0)
+    N flagged 508 obs / 54 banks | N rest 1804 obs / 144 banks
+    median difference +4.6 bp, 95% interval [+0.1, +9.7] (2000/2000 resamples usable) -> flagged banks HIGHER than the rest (interval above 0)
+
+  Benchmarks for test 1 (I11, display only; rules fixed 2026-11-11 before running): does a simpler rule do as well?
+
+  i. Level alone: bad-loan rate >= cohort median vs below
+    N flagged 517 obs / 75 banks | N rest 512 obs / 75 banks
+    median difference -7.4 bp, 95% interval [-12.6, -2.7] (2000/2000 resamples usable) -> flagged banks LOWER than the rest (interval below 0)
+
+  ii. Past write-offs alone: CRE charge-offs over the last 4 quarters >= cohort median vs below (left out, no figure: 15 obs)
+    N flagged 524 obs / 84 banks | N rest 490 obs / 81 banks
+    median difference +0.8 bp, 95% interval [-4.1, +4.9] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+
+  iii. What the trend adds: BURNING vs SMOLDERING
+    N flagged 282 obs / 60 banks | N rest 235 obs / 51 banks
+    median difference -14.9 bp, 95% interval [-25.8, -5.3] (2000/2000 resamples usable) -> flagged banks LOWER than the rest (interval below 0)
 
 --- PER AS-OF QUARTER (median change, bp) ---
       as-of  -> later  cohort null out  flagged  med flag  med rest
-   20220331  20230331      62        0       18     -15.8      +0.4
-   20220630  20230630      68        0       15      -8.4      +0.7
-   20220930  20230930      66        0       14      +0.5      +6.8
-   20221231  20231231      72        0       12      -0.1      +9.9
-   20230331  20240331      74        0       13      +3.4      +8.7
-   20230630  20240630      75        0       16      -5.3      +9.5
-   20230930  20240930      73        0       20      -7.5     +11.3
-   20231231  20241231      72        0       21     -15.7      +3.0
-   20240331  20250331      71        0       24      +8.3      +1.9
-   20240630  20250630      73        0       23     +19.3      +7.9
-   20240930  20250930      72        0       26     -14.1      +6.5
-   20241231  20251231      69        0       29     -20.2     +15.4
-   20250331  20260331      73        0       32      -1.7     +12.3
-   20250630  20260630      73        0       29     -11.3     +11.8
+   20220331  20230331      64        0       17     -15.2      +0.0
+   20220630  20230630      70        0       16      -6.5      +0.8
+   20220930  20230930      68        0       13      +0.1      +6.2
+   20221231  20231231      73        0       12      +2.4      +8.4
+   20230331  20240331      77        0       13      +3.4      +8.3
+   20230630  20240630      78        0       17      -3.0      +9.5
+   20230930  20240930      75        0       19      -5.1     +11.4
+   20231231  20241231      75        0       20     -15.0      +3.1
+   20240331  20250331      74        0       24     +10.1      +4.2
+   20240630  20250630      76        0       23     +19.3      +8.2
+   20240930  20250930      75        0       27     -15.3      +6.5
+   20241231  20251231      72        0       30     -21.3     +15.9
+   20250331  20260331      76        0       32      -6.5     +16.8
+   20250630  20260630      76        0       30     -13.2     +11.8
   names with no row at the as-of quarter (not yet in the data then), range over quarters: 0..0
+  test 1 quarter by quarter (B24, display only): flagged median below the rest's in 12 of 14 quarters, above in 2, equal in 0 (quarters overlap, so these are not independent)
 
---- SECOND OUTCOME: CRE NET CHARGE-OFFS OVER THE NEXT 4 QUARTERS (bp of CRE loans at the as-of quarter) ---
-N cohort observations: 993 | with charge-off outcome: 993 | null (a missing quarter or zero CRE loans): 0
+--- SECOND OUTCOME: CRE NET CHARGE-OFFS OVER THE NEXT 4 QUARTERS (each quarter's charge-offs as bp of the CRE loans held at its start, added up) ---
+N cohort observations: 1029 | with charge-off outcome: 1013 | null (a missing quarter or zero CRE loans): 16
   group                   N obs  banks  median bp   mean bp  any NCO
-  BURNING                   283     58       +7.7     +23.4      82%
-  IGNITING                    9      6       +0.4      +2.3     100%
-  SMOLDERING                217     50       +2.3      +5.8      71%
-  QUIET                     484     74       +0.4      +4.1      61%
+  BURNING                   278     60       +6.1     +23.0      78%
+  IGNITING                   11      7       +0.5     +11.7     100%
+  SMOLDERING                234     51       +1.9      +5.2      71%
+  QUIET                     490     75       +0.3      +3.6      58%
   NO-DATA                     0      0       NULL      NULL     NULL
-  cohort, all tags          993     90       +2.0     +10.0      69%
+  cohort, all tags         1013     93       +1.6      +9.4      67%
 
   1. Tags: BURNING+IGNITING vs SMOLDERING+QUIET
-    N flagged 292 obs / 60 banks | N rest 701 obs / 86 banks
-    median difference +6.7 bp, 95% interval [+3.5, +9.5] (2000/2000 resamples usable) -> flagged banks deteriorated MORE (interval above 0)
+    N flagged 289 obs / 62 banks | N rest 724 obs / 90 banks
+    median difference +5.0 bp, 95% interval [+2.3, +8.2] (2000/2000 resamples usable) -> flagged banks HIGHER than the rest (interval above 0)
 
   2. 300% rule, same cohort: > 300% vs 250-300%
-    N flagged 487 obs / 53 banks | N rest 506 obs / 68 banks
-    median difference +0.8 bp, 95% interval [-1.1, +3.2] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+    N flagged 498 obs / 54 banks | N rest 515 obs / 70 banks
+    median difference +0.4 bp, 95% interval [-1.5, +2.4] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
 
   3. 300% rule, all names: > 300% vs <= 300%
-    N flagged 487 obs / 53 banks | N rest 1784 obs / 143 banks
-    median difference +0.9 bp, 95% interval [-1.0, +3.6] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+    N flagged 498 obs / 54 banks | N rest 1785 obs / 144 banks
+    median difference +0.3 bp, 95% interval [-1.5, +2.5] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+
+  Benchmarks for test 1 (I11, display only; rules fixed 2026-11-11 before running): does a simpler rule do as well?
+
+  i. Level alone: bad-loan rate >= cohort median vs below
+    N flagged 512 obs / 75 banks | N rest 501 obs / 75 banks
+    median difference +3.1 bp, 95% interval [+1.4, +5.4] (2000/2000 resamples usable) -> flagged banks HIGHER than the rest (interval above 0)
+
+  ii. Past write-offs alone: CRE charge-offs over the last 4 quarters >= cohort median vs below (left out, no figure: 15 obs)
+    N flagged 516 obs / 84 banks | N rest 485 obs / 81 banks
+    median difference +2.3 bp, 95% interval [+1.0, +4.9] (2000/2000 resamples usable) -> flagged banks HIGHER than the rest (interval above 0)
+
+  iii. What the trend adds: BURNING vs SMOLDERING
+    N flagged 278 obs / 60 banks | N rest 234 obs / 51 banks
+    median difference +4.2 bp, 95% interval [+1.4, +7.5] (2000/2000 resamples usable) -> flagged banks HIGHER than the rest (interval above 0)
+
+--- C8 CHECK: WHY TEST 1 READS THE OPPOSITE WAY (display only; no test or tag changes) ---
+  Reading to check: BURNING picks banks near their peak, whose bad loans are then worked out (written off, sold, restructured), so the tags point to losses being taken, not to further rises. N cohort obs with a starting level and an outcome: 1029
+  a) Same starting level (4 bands by bad-loan rate at the as-of quarter; a band counts if both sides have >= 10 obs):
+        min to 0.09%  flagged N    2 median   +34.9 | rest N  255 median    +7.5 | diff   +27.4  (not counted: too few)
+      0.09% to 0.22%  flagged N   20 median    +2.4 | rest N  237 median    +4.1 | diff    -1.7
+      0.22% to 0.52%  flagged N   92 median    -0.1 | rest N  165 median   +11.6 | diff   -11.7
+      0.52% to max    flagged N  179 median   -18.6 | rest N   79 median    +7.4 | diff   -26.0
+     -> flagged minus rest at the same level, weighted by flagged obs over 3 band(s): -19.8 bp, 95% interval [-30.5, -6.6] (resampling whole banks, band edges fixed)
+  b) With write-offs added back (bad-loan change + CRE charge-offs, bp): flagged +1.2 (N 289) vs rest +9.3 (N 724) -> -8.1 bp, 95% interval [-17.5, +2.6]
+  c) IGNITING alone (the early-warning tag): N 11 obs / 7 banks, median +1.8 bp, 91% rising, vs rest median +7.1 bp -> -5.3 bp, 95% interval [-9.0, +62.4] (a wide interval means too few IGNITING obs to judge yet)
 
 ======================================================================
 === HORIZON 8 QUARTERS ===
 As-of quarters: 20220331..20240630 (N 10; first = first full 13-quarter window, last = latest with 8 later quarters)
-N cohort observations: 706 | with outcome: 705 | null outcome: 1 | distinct banks: 83
+N cohort observations: 730 | with outcome: 729 | null outcome: 1 | distinct banks: 86
 
 --- OUTCOME BY TAG (pooled over as-of quarters) ---
   group                   N obs  banks  median bp   mean bp   rising
-  BURNING                   167     43       +2.4      +5.5      50%
-  IGNITING                    9      6      +23.0     +32.0     100%
-  SMOLDERING                187     49      +14.2     +41.9      65%
-  QUIET                     342     65      +19.7     +43.5      83%
+  BURNING                   163     44       -2.1      +3.0      48%
+  IGNITING                   11      7      +23.2     +88.9     100%
+  SMOLDERING                203     49      +14.7     +44.6      66%
+  QUIET                     352     64      +21.0     +43.0      84%
   NO-DATA                     0      0       NULL      NULL     NULL
-  cohort, all tags          705     83      +16.2     +33.9      71%
+  cohort, all tags          729     86      +16.4     +35.2      71%
 
 --- TESTS ---
 
   1. Tags, >= 250% cohort: BURNING+IGNITING vs SMOLDERING+QUIET (NO-DATA excluded: 0 obs)
-    N flagged 176 obs / 48 banks | N rest 529 obs / 78 banks
-    median difference -11.7 bp, 95% interval [-32.9, +3.9] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+    N flagged 174 obs / 49 banks | N rest 555 obs / 80 banks
+    median difference -15.5 bp, 95% interval [-33.9, +0.1] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
 
   2. 300% rule, same cohort: > 300% vs 250-300%
-    N flagged 343 obs / 50 banks | N rest 362 obs / 59 banks
-    median difference +5.8 bp, 95% interval [-3.3, +19.6] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+    N flagged 357 obs / 51 banks | N rest 372 obs / 61 banks
+    median difference +3.8 bp, 95% interval [-6.0, +18.4] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
 
   3. 300% rule, all names: > 300% vs <= 300%
-    N flagged 343 obs / 50 banks | N rest 1275 obs / 141 banks
-    median difference +10.4 bp, 95% interval [+3.3, +22.4] (2000/2000 resamples usable) -> flagged banks deteriorated MORE (interval above 0)
+    N flagged 357 obs / 51 banks | N rest 1291 obs / 143 banks
+    median difference +9.4 bp, 95% interval [+1.2, +22.5] (2000/2000 resamples usable) -> flagged banks HIGHER than the rest (interval above 0)
+
+  Benchmarks for test 1 (I11, display only; rules fixed 2026-11-11 before running): does a simpler rule do as well?
+
+  i. Level alone: bad-loan rate >= cohort median vs below
+    N flagged 366 obs / 68 banks | N rest 363 obs / 64 banks
+    median difference -12.5 bp, 95% interval [-26.7, -0.5] (2000/2000 resamples usable) -> flagged banks LOWER than the rest (interval below 0)
+
+  ii. Past write-offs alone: CRE charge-offs over the last 4 quarters >= cohort median vs below (left out, no figure: 13 obs)
+    N flagged 374 obs / 72 banks | N rest 342 obs / 71 banks
+    median difference +0.6 bp, 95% interval [-8.1, +12.4] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+
+  iii. What the trend adds: BURNING vs SMOLDERING
+    N flagged 163 obs / 44 banks | N rest 203 obs / 49 banks
+    median difference -16.9 bp, 95% interval [-33.8, +4.9] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
 
 --- PER AS-OF QUARTER (median change, bp) ---
       as-of  -> later  cohort null out  flagged  med flag  med rest
-   20220331  20240331      62        0       18      -8.9     +10.7
-   20220630  20240630      68        0       15     +13.0     +14.2
-   20220930  20240930      66        0       14     +22.7     +15.0
-   20221231  20241231      72        0       12     +22.9     +13.3
-   20230331  20250331      74        0       13      -7.8     +20.5
-   20230630  20250630      75        0       16     -14.6     +20.0
-   20230930  20250930      73        0       20     -21.2     +31.7
-   20231231  20251231      72        0       21     -22.8     +23.8
-   20240331  20260331      71        0       24     +17.6     +18.9
-   20240630  20260630      73        1       23     +15.2     +20.1
+   20220331  20240331      64        0       17      -9.3     +11.5
+   20220630  20240630      70        0       16     +22.8     +12.9
+   20220930  20240930      68        0       13     +35.3     +15.3
+   20221231  20241231      73        0       12     +22.9     +12.9
+   20230331  20250331      77        0       13      -7.8     +19.6
+   20230630  20250630      78        0       17      -6.5     +19.9
+   20230930  20250930      75        0       19     -19.3     +29.4
+   20231231  20251231      75        0       20     -22.3     +23.9
+   20240331  20260331      74        0       24     +14.1     +25.8
+   20240630  20260630      76        1       23      +2.4     +24.6
   names with no row at the as-of quarter (not yet in the data then), range over quarters: 0..0
+  test 1 quarter by quarter (B24, display only): flagged median below the rest's in 7 of 10 quarters, above in 3, equal in 0 (quarters overlap, so these are not independent)
 
---- SECOND OUTCOME: CRE NET CHARGE-OFFS OVER THE NEXT 8 QUARTERS (bp of CRE loans at the as-of quarter) ---
-N cohort observations: 706 | with charge-off outcome: 706 | null (a missing quarter or zero CRE loans): 0
+--- SECOND OUTCOME: CRE NET CHARGE-OFFS OVER THE NEXT 8 QUARTERS (each quarter's charge-offs as bp of the CRE loans held at its start, added up) ---
+N cohort observations: 730 | with charge-off outcome: 713 | null (a missing quarter or zero CRE loans): 17
   group                   N obs  banks  median bp   mean bp  any NCO
-  BURNING                   167     43      +15.5     +37.7      92%
-  IGNITING                    9      6       +7.4      +7.2     100%
-  SMOLDERING                188     49       +7.5     +19.8      86%
-  QUIET                     342     65       +3.4     +11.3      75%
+  BURNING                   159     44      +10.4     +35.4      87%
+  IGNITING                   11      7       +5.6     +26.0     100%
+  SMOLDERING                202     49       +5.3     +18.4      86%
+  QUIET                     341     64       +3.2      +9.7      71%
   NO-DATA                     0      0       NULL      NULL     NULL
-  cohort, all tags          706     83       +6.1     +19.8      82%
+  cohort, all tags          713     86       +4.8     +18.2      79%
 
   1. Tags: BURNING+IGNITING vs SMOLDERING+QUIET
-    N flagged 176 obs / 48 banks | N rest 530 obs / 78 banks
-    median difference +9.3 bp, 95% interval [+2.8, +19.8] (2000/2000 resamples usable) -> flagged banks deteriorated MORE (interval above 0)
+    N flagged 170 obs / 49 banks | N rest 543 obs / 80 banks
+    median difference +6.1 bp, 95% interval [+0.5, +15.7] (2000/2000 resamples usable) -> flagged banks HIGHER than the rest (interval above 0)
 
   2. 300% rule, same cohort: > 300% vs 250-300%
-    N flagged 343 obs / 50 banks | N rest 363 obs / 59 banks
-    median difference +3.6 bp, 95% interval [-1.4, +10.6] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+    N flagged 347 obs / 51 banks | N rest 366 obs / 61 banks
+    median difference +2.4 bp, 95% interval [-1.7, +7.5] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
 
   3. 300% rule, all names: > 300% vs <= 300%
-    N flagged 343 obs / 50 banks | N rest 1276 obs / 141 banks
-    median difference +2.9 bp, 95% interval [-2.0, +10.5] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+    N flagged 347 obs / 51 banks | N rest 1266 obs / 142 banks
+    median difference +1.7 bp, 95% interval [-2.5, +8.2] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+
+  Benchmarks for test 1 (I11, display only; rules fixed 2026-11-11 before running): does a simpler rule do as well?
+
+  i. Level alone: bad-loan rate >= cohort median vs below
+    N flagged 361 obs / 68 banks | N rest 352 obs / 64 banks
+    median difference +4.6 bp, 95% interval [-0.2, +10.7] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+
+  ii. Past write-offs alone: CRE charge-offs over the last 4 quarters >= cohort median vs below (left out, no figure: 13 obs)
+    N flagged 369 obs / 71 banks | N rest 334 obs / 70 banks
+    median difference +3.5 bp, 95% interval [-0.1, +9.2] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+
+  iii. What the trend adds: BURNING vs SMOLDERING
+    N flagged 159 obs / 44 banks | N rest 202 obs / 49 banks
+    median difference +5.1 bp, 95% interval [-1.4, +16.6] (2000/2000 resamples usable) -> NO CLEAR DIFFERENCE (interval includes 0)
+
+--- C8 CHECK: WHY TEST 1 READS THE OPPOSITE WAY (display only; no test or tag changes) ---
+  Reading to check: BURNING picks banks near their peak, whose bad loans are then worked out (written off, sold, restructured), so the tags point to losses being taken, not to further rises. N cohort obs with a starting level and an outcome: 729
+  a) Same starting level (4 bands by bad-loan rate at the as-of quarter; a band counts if both sides have >= 10 obs):
+        min to 0.08%  flagged N    2 median   +26.0 | rest N  180 median   +19.0 | diff    +7.0  (not counted: too few)
+      0.08% to 0.19%  flagged N   15 median   +23.2 | rest N  167 median   +21.0 | diff    +2.1
+      0.19% to 0.44%  flagged N   46 median    -7.6 | rest N  136 median   +18.0 | diff   -25.5
+      0.44% to max    flagged N  111 median    -1.4 | rest N   72 median    +7.4 | diff    -8.8
+     -> flagged minus rest at the same level, weighted by flagged obs over 3 band(s): -12.3 bp, 95% interval [-35.5, +9.8] (resampling whole banks, band edges fixed)
+  b) With write-offs added back (bad-loan change + CRE charge-offs, bp): flagged +20.3 (N 170) vs rest +25.6 (N 543) -> -5.3 bp, 95% interval [-30.8, +16.7]
+  c) IGNITING alone (the early-warning tag): N 11 obs / 7 banks, median +23.2 bp, 100% rising, vs rest median +18.6 bp -> +4.6 bp, 95% interval [-10.2, +115.5] (a wide interval means too few IGNITING obs to judge yet)
+
+======================================================================
+=== PRIMARY TEST (B17): TEST 1, CRE WRITE-OFFS OVER THE NEXT 4 QUARTERS ===
+Named 2026-11-11, before any out-of-sample quarter existed; the other tests are secondary. 'Allowing for 12 tests': each interval widened to 99.6% because one run reads 12 main tests.
+
+In sample (as-of 2022Q1 to 2025Q2, 14 quarters):
+  over 4 quarters: +5.0 bp, 95% [+2.3, +8.2], allowing for 12 tests [+1.2, +10.6] -> clear (N 289 / 724 obs)
+  over 8 quarters (secondary): +6.1 bp, 95% [+0.5, +15.7], allowing for 12 tests [-1.5, +21.0] -> clear at 95% only (N 170 / 543 obs)
+  quarter by quarter: flagged median above the rest's in 13 of 14 quarters, below in 1, equal in 0
+  one stress episode; the 14 as-of quarters' 4-quarter windows overlap, so they hold about 3.5 independent windows' worth of evidence
+  window one quarter later, quarters 2-4 ahead: +3.3 bp, 95% [+1.3, +6.4], allowing for 12 tests [+0.9, +7.7] -> clear (N 289 / 726 obs)
+  window one quarter later, quarters 2-5 ahead: +4.8 bp, 95% [+2.0, +7.9], allowing for 12 tests [+1.0, +9.1] -> clear (N 259 / 680 obs)
+
+Out of sample (as-of quarters from 2025Q3, outcome not published on 2026-11-11):
+  none yet: the first, 2025Q3, has its 4-quarter outcome once 2026Q3 is pulled. N observations: 0
+
+======================================================================
+=== BURNING SHARE OF THE >= 250% GROUP BY QUARTER (I11, display only) ===
+  2022Q1 17/64 27% | 2022Q2 16/70 23% | 2022Q3 11/68 16% | 2022Q4 12/73 16% | 2023Q1 12/77 16% | 2023Q2 14/78 18%
+  2023Q3 16/75 21% | 2023Q4 20/75 27% | 2024Q1 22/74 30% | 2024Q2 23/76 30% | 2024Q3 27/75 36% | 2024Q4 30/72 42%
+  2025Q1 32/76 42% | 2025Q2 30/76 39% | 2025Q3 30/75 40% | 2025Q4 33/76 43% | 2026Q1 29/76 38% | 2026Q2 31/77 40%
+
+======================================================================
+=== LOADED: DID QUIET BANKS ABOVE 300% CATCH FIRE MORE OFTEN? ===
+Share of QUIET names that were BURNING or IGNITING in any of the next h quarters (bank-quarters overlap, so no interval).
+  B24: 'did not' splits into names that stayed in the >= 250% group without catching fire and names that left it (no tag in a later quarter); the difference LOADED minus QUIET 250-300% gets a 95% interval resampling whole banks.
+  within 4 quarters: LOADED (QUIET, > 300%): 109/236 = 46% [did not, stayed 125; left the group 2; among those that stayed 109/234 = 47%] | QUIET 250-300%: 43/265 = 16% [did not, stayed 191; left the group 31; among those that stayed 43/234 = 18%]
+    difference LOADED minus QUIET 250-300%: +30 points, 95% interval [+17, +43] (resampling whole banks)
+  within 8 quarters: LOADED (QUIET, > 300%): 127/181 = 70% [did not, stayed 51; left the group 3; among those that stayed 127/178 = 71%] | QUIET 250-300%: 64/171 = 37% [did not, stayed 81; left the group 26; among those that stayed 64/145 = 44%]
+    difference LOADED minus QUIET 250-300%: +33 points, 95% interval [+15, +50] (resampling whole banks)
+
+======================================================================
+=== FUEL BANDS: DOES RISK RISE STEP BY STEP WITH CONCENTRATION? ===
+Bands fixed 2026-10-31 before looking; all names; bp = basis points; caught fire = not BURNING/IGNITING at the as-of quarter, BURNING or IGNITING within h quarters.
+B24: 'left' = of those, how many left the >= 250% group within h quarters without catching fire (counted in 'caught fire' as did not; under 250%, in brackets: names still outside the group in a later quarter); the medians use the obs with an outcome ('with').
+
+  4 quarters later (N obs 2313):
+  band        obs  banks  bad-loan bp  charge-offs bp     caught fire   left  with bad-loan / charge-off outcome
+  <250       1284    114         +0.5            +1.7  (42/1284 = 3%) (1224)                         1283 / 1270
+  250-300     521     70         +3.5            +1.5    78/414 = 19%     65                           521 / 515
+  300-350     227     40         +4.3            +1.1    76/150 = 51%      3                           227 / 224
+  350+        281     27         +6.4            +2.9    74/172 = 43%      0                           281 / 274
+  each step up vs the band below (median difference, 95% interval):
+    250-300 vs <250   : bad-loan +3.0 [+0.1, +6.6] | charge-offs -0.2 [-1.6, +1.2]
+    300-350 vs 250-300: bad-loan +0.8 [-3.5, +8.3] | charge-offs -0.3 [-1.8, +1.2]
+       350+ vs 300-350: bad-loan +2.1 [-6.9, +10.9] | charge-offs +1.7 [-1.1, +6.3]
+
+  8 quarters later (N obs 1649):
+  band        obs  banks  bad-loan bp  charge-offs bp     caught fire   left  with bad-loan / charge-off outcome
+  <250        919    111         +8.2            +5.4   (53/919 = 6%)  (859)                           919 / 900
+  250-300     373     61        +15.1            +3.9   119/308 = 39%     64                           372 / 366
+  300-350     156     34        +17.6            +4.8    87/117 = 74%      4                           156 / 153
+  350+        201     26        +20.0            +8.4    86/131 = 66%      0                           201 / 194
+  each step up vs the band below (median difference, 95% interval):
+    250-300 vs <250   : bad-loan +6.9 [-2.8, +15.6] | charge-offs -1.5 [-4.9, +2.2]
+    300-350 vs 250-300: bad-loan +2.5 [-7.3, +18.7] | charge-offs +0.9 [-2.8, +5.2]
+       350+ vs 300-350: bad-loan +2.4 [-16.1, +22.5] | charge-offs +3.6 [-3.5, +14.1]
 
 ======================================================================
 === FAILED BANKS (FDIC failures, data/backtest_banks.csv) ===
 Each failed bank's last 4 filings before failure, tagged as if it had been on the list (added to that quarter's cohort). Tags need the survivors' full 13-quarter window, so quarters before 20220331 show n/a.
 
   ERICSON STATE BANK (failed 20200214; 4 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20190331      44.9      44.9   51.76  n/a (before 20220331 window)
-     20190630      44.3      44.3   51.89  n/a (before 20220331 window)
-     20190930      38.4      38.4   49.49  n/a (before 20220331 window)
-     20191231      68.5      68.5   41.74  n/a (before 20220331 window)
+    cause: NOT CRE-RELATED - insider lending over the legal limit to the president's son's firms; failed board; brokered-deposit squeeze (FDIC OIG FBR-20-002, Aug 2020; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20190331      44.9      44.9   51.76             260 d ahead  n/a (before 20220331 window)
+     20190630      44.3      44.3   51.89             169 d ahead  n/a (before 20220331 window)
+     20190930      38.4      38.4   49.49              77 d ahead  n/a (before 20220331 window)
+     20191231      68.5      68.5   41.74                too late  n/a (before 20220331 window)
+    alarms in these filings: bad-loan >= 3%: 20190331 51.76%, 20190630 51.89%, 20190930 49.49%, 20191231 41.74% | capital CET1 < 4.5%: 20191231 4.30%
+    in time (public 60 days after the report date, before the failure): bad-loan alarm 260 days ahead
 
   THE FIRST STATE BANK (failed 20200403; 5 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20190630     260.2     571.1    7.70  n/a (before 20220331 window)
-     20190930     271.5     600.8    6.26  n/a (before 20220331 window)
-     20191231     382.0     839.0    9.39  n/a (before 20220331 window)
-     20200331     616.0    1419.3    9.88  n/a (before 20220331 window)
+    cause: OTHER CAUSE, CRE POSSIBLY CONTRIBUTING - failed board and dominant CEO; problem loans never resolved; 2015 consent order not met (FDIC OIG FBR-21-001, Nov 2020; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20190630     260.2     571.1    7.70             218 d ahead  n/a (before 20220331 window)
+     20190930     271.5     600.8    6.26             126 d ahead  n/a (before 20220331 window)
+     20191231     382.0     839.0    9.39              34 d ahead  n/a (before 20220331 window)
+     20200331     616.0    1419.3    9.88                too late  n/a (before 20220331 window)
+    alarms in these filings: bad-loan >= 3%: 20190630 7.70%, 20190930 6.26%, 20191231 9.39%, 20200331 9.88% | capital CET1 < 4.5%: 20190630 3.28%, 20190930 3.00%, 20191231 1.74%, 20200331 0.45%
+    in time (public 60 days after the report date, before the failure): bad-loan alarm 218 days ahead, capital alarm 218 days ahead
 
   FIRST CITY BANK OF FLORIDA (failed 20201016; 7 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20191231     722.4    1001.9   10.36  n/a (before 20220331 window)
-     20200331     686.5     935.4    4.43  n/a (before 20220331 window)
-     20200630     746.8    1014.6    4.55  n/a (before 20220331 window)
-     20200930     889.1    1217.1    2.63  n/a (before 20220331 window)
+    cause: CRE-DRIVEN - CRE and construction growth 2002-2008 (CRE 602% of Tier 1); never recovered from the 2008 cycle (FDIC OIG FBR-21-002, Mar 2021; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20191231     722.4    1001.9   10.36             230 d ahead  n/a (before 20220331 window)
+     20200331     686.5     935.4    4.43             139 d ahead  n/a (before 20220331 window)
+     20200630     746.8    1014.6    4.55              48 d ahead  n/a (before 20220331 window)
+     20200930     889.1    1217.1    2.63                too late  n/a (before 20220331 window)
+    alarms in these filings: bad-loan >= 3%: 20191231 10.36%, 20200331 4.43%, 20200630 4.55% | capital CET1 < 4.5%: 20191231 3.41%, 20200331 3.27%, 20200630 3.07%, 20200930 2.48%
+    in time (public 60 days after the report date, before the failure): bad-loan alarm 230 days ahead, capital alarm 230 days ahead
 
   ALMENA STATE BANK (failed 20201023; 7 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20191231     255.2     255.2    0.02  n/a (before 20220331 window)
-     20200331     256.1     256.1    0.00  n/a (before 20220331 window)
-     20200630     655.9     655.9    0.00  n/a (before 20220331 window)
-     20200930    1432.3    1432.3    0.00  n/a (before 20220331 window)
+    cause: OTHER CAUSE, CRE POSSIBLY CONTRIBUTING - failed board and dominant chairman; fast growth in SBA/USDA guaranteed loans on wholesale funding (FDIC OIG FBR-21-003, Mar 2021; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20191231     255.2     255.2    0.02             237 d ahead  n/a (before 20220331 window)
+     20200331     256.1     256.1    0.00             146 d ahead  n/a (before 20220331 window)
+     20200630     655.9     655.9    0.00              55 d ahead  n/a (before 20220331 window)
+     20200930    1432.3    1432.3    0.00                too late  n/a (before 20220331 window)
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: 20200630 1.57%, 20200930 0.03%
+    in time (public 60 days after the report date, before the failure): capital alarm 55 days ahead
 
   SILICON VALLEY BANK (failed 20230310; 16 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20220331      15.8      18.0    0.18  not in cohort (< 250%)
-     20220630      14.5      16.8    0.35  not in cohort (< 250%)
-     20220930      13.2      15.6    0.18  not in cohort (< 250%)
-     20221231      13.4      15.7    0.18  not in cohort (< 250%)
+    cause: NOT CRE-RELATED - rate losses and a deposit run (Federal Reserve review, Apr 2023; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20220331      15.8      18.0    0.18             284 d ahead  not in cohort (< 250%)
+     20220630      14.5      16.8    0.35             193 d ahead  not in cohort (< 250%)
+     20220930      13.2      15.6    0.18             101 d ahead  not in cohort (< 250%)
+     20221231      13.4      15.7    0.18               9 d ahead  not in cohort (< 250%)
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): nothing
 
   SIGNATURE BANK (failed 20230312; 16 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20220331     281.9     295.8    0.52  BURNING
-     20220630     286.8     301.5    0.45  BURNING
-     20220930     296.5     314.0    0.48  BURNING
-     20221231     299.5     318.4    0.48  BURNING
+    cause: OTHER CAUSE, CRE POSSIBLY CONTRIBUTING - too little liquidity for a deposit run; poor management (FDIC OIG EVAL-24-02; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20220331     281.9     295.8    0.52             286 d ahead  BURNING
+     20220630     286.8     301.5    0.45             195 d ahead  BURNING
+     20220930     296.5     314.0    0.48             103 d ahead  BURNING
+     20221231     299.5     318.4    0.48              11 d ahead  BURNING
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): tag 286 days ahead
 
   FIRST REPUBLIC BANK (failed 20230501; 17 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20220630     169.7     176.7    0.04  not in cohort (< 250%)
-     20220930     178.3     185.8    0.03  not in cohort (< 250%)
-     20221231     186.1     193.8    0.00  not in cohort (< 250%)
-     20230331     190.2     197.8    0.04  not in cohort (< 250%)
+    cause: NOT CRE-RELATED - contagion run on uninsured deposits; rate mismatch (FDIC OIG EVAL-24-03; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20220630     169.7     176.7    0.04             245 d ahead  not in cohort (< 250%)
+     20220930     178.3     185.8    0.03             153 d ahead  not in cohort (< 250%)
+     20221231     186.1     193.8    0.00              61 d ahead  not in cohort (< 250%)
+     20230331     190.2     197.8    0.04                too late  not in cohort (< 250%)
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): nothing
 
   HEARTLAND TRI-STATE BANK (failed 20230728; 17 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20220630       3.1      18.5    0.00  not in cohort (< 250%)
-     20220930       3.1      18.3    0.00  not in cohort (< 250%)
-     20221231       4.1      18.2    0.00  not in cohort (< 250%)
-     20230331       4.0      17.7    0.00  not in cohort (< 250%)
+    cause: NOT CRE-RELATED - CEO fraud (crypto scam) (Fed OIG material loss review, Feb 2024; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20220630       3.1      18.5    0.00             333 d ahead  not in cohort (< 250%)
+     20220930       3.1      18.3    0.00             241 d ahead  not in cohort (< 250%)
+     20221231       4.1      18.2    0.00             149 d ahead  not in cohort (< 250%)
+     20230331       4.0      17.7    0.00              59 d ahead  not in cohort (< 250%)
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): nothing
 
   CITIZENS BANK (failed 20231103; 19 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20221231       0.6       1.1    0.00  not in cohort (< 250%)
-     20230331       0.5       1.0    0.00  not in cohort (< 250%)
-     20230630       0.5       0.9    0.00  not in cohort (< 250%)
-     20230930       4.0       7.5    0.00  not in cohort (< 250%)
+    cause: NOT CRE-RELATED - lax lending to trucking companies (FDIC OIG failed bank review, Mar 2024; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20221231       0.6       1.1    0.00             247 d ahead  not in cohort (< 250%)
+     20230331       0.5       1.0    0.00             157 d ahead  not in cohort (< 250%)
+     20230630       0.5       0.9    0.00              66 d ahead  not in cohort (< 250%)
+     20230930       4.0       7.5    0.00                too late  not in cohort (< 250%)
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: 20230930 0.02%
+    in time (public 60 days after the report date, before the failure): nothing
 
   REPUBLIC BANK (failed 20240426; 20 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20230331     311.7     482.9    0.78  BURNING
-     20230630     333.1     501.1    0.75  BURNING
-     20230930     318.3     490.3    0.80  BURNING
-     20231231     333.9     513.1    1.06  BURNING
+    cause: OTHER CAUSE, CRE POSSIBLY CONTRIBUTING - losses on held-to-maturity bonds; dysfunctional board (FDIC OIG EVAL-25-01; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20230331     311.7     482.9    0.78             332 d ahead  BURNING
+     20230630     333.1     501.1    0.75             241 d ahead  BURNING
+     20230930     318.3     490.3    0.80             149 d ahead  BURNING
+     20231231     333.9     513.1    1.06              57 d ahead  BURNING
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): tag 332 days ahead, >300% 332 days ahead
 
   FIRST NB OF LINDSAY (failed 20241018; 23 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20231231      NULL      NULL    0.00  NULL refined (no RBC)
-     20240331      NULL      NULL    0.00  NULL refined (no RBC)
-     20240630      NULL      NULL    0.00  NULL refined (no RBC)
-     20240930      NULL      NULL    0.00  NULL refined (no RBC)
+    cause: NOT CRE-RELATED - CEO loan fraud hidden by falsified records (refined NULL, leverage-ratio bank; Tier 1 stand-in <= 78%) (Treasury OIG OIG-25-024, Mar 2025; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20231231      NULL      NULL    0.00     77.7    232 d ahead  NULL refined (no RBC)
+     20240331      NULL      NULL    0.00     65.0    141 d ahead  NULL refined (no RBC)
+     20240630      NULL      NULL    0.00     59.4     50 d ahead  NULL refined (no RBC)
+     20240930      NULL      NULL    0.00     54.7       too late  NULL refined (no RBC)
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): nothing
 
   PULASKI SAVINGS BANK (failed 20250117; 23 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20231231      99.0      99.0    0.00  not in cohort (< 250%)
-     20240331      96.3      96.3    0.00  not in cohort (< 250%)
-     20240630      86.0      86.0    4.64  not in cohort (< 250%)
-     20240930      81.4      81.4    0.00  not in cohort (< 250%)
+    cause: NOT CRE-RELATED - $20.7m of deposits missing from its books, suspected fraud (FDIC OIG EVAL-26-01; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20231231      99.0      99.0    0.00             323 d ahead  not in cohort (< 250%)
+     20240331      96.3      96.3    0.00             232 d ahead  not in cohort (< 250%)
+     20240630      86.0      86.0    4.64             141 d ahead  not in cohort (< 250%)
+     20240930      81.4      81.4    0.00              49 d ahead  not in cohort (< 250%)
+    alarms in these filings: bad-loan >= 3%: 20240630 4.64% | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): bad-loan alarm 141 days ahead
 
   SANTA ANNA NATIONAL BANK (failed 20250627; 25 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20240630      NULL      NULL    0.00  NULL refined (no RBC)
-     20240930      NULL      NULL    0.00  NULL refined (no RBC)
-     20241231      NULL      NULL    0.00  NULL refined (no RBC)
-     20250331      NULL      NULL    0.00  NULL refined (no RBC)
+    cause: NOT CRE-RELATED - fraud past weak internal controls, loan types not published (refined NULL, leverage-ratio bank; Tier 1 stand-in <= 44%) (Treasury OIG OIG-26-023, Mar 2026; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20240630      NULL      NULL    0.00     42.1    302 d ahead  NULL refined (no RBC)
+     20240930      NULL      NULL    0.00     41.8    210 d ahead  NULL refined (no RBC)
+     20241231      NULL      NULL    0.00     43.9    118 d ahead  NULL refined (no RBC)
+     20250331      NULL      NULL    0.00     38.5     28 d ahead  NULL refined (no RBC)
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): nothing
 
   METROPOLITAN CAPITAL B&T (failed 20260130; 28 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20250331      72.7      73.7    1.35  not in cohort (< 250%)
-     20250630     126.3     127.3    0.76  not in cohort (< 250%)
-     20250930     124.8     125.8    0.79  not in cohort (< 250%)
-     20251231     300.2     302.3    0.70  SMOLDERING
+    cause: CRE-DRIVEN - unconfirmed: impaired capital; press ties it to a troubled nursing-home real-estate loan (IDFPR closure; Bisnow, Feb 2026; not yet official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20250331      72.7      73.7    1.35             245 d ahead  not in cohort (< 250%)
+     20250630     126.3     127.3    0.76             154 d ahead  not in cohort (< 250%)
+     20250930     124.8     125.8    0.79              62 d ahead  not in cohort (< 250%)
+     20251231     300.2     302.3    0.70                too late  SMOLDERING
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: 20251231 3.02%
+    in time (public 60 days after the report date, before the failure): nothing
 
   COMMUNITY BANK AND TRUST - WEST GEORGIA (failed 20260501; 29 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20250630     287.2     639.6   25.47  BURNING
-     20250930     175.8     461.9   15.97  not in cohort (< 250%)
-     20251231     117.2     387.3   17.39  not in cohort (< 250%)
-     20260331     710.3    2305.1   13.13  BURNING
+    cause: CRE-DRIVEN - likely: bad loans (CRE bad-loan rate 13-25%), consent order Jan 2026 (KBRA; Banking Dive, May 2026; not yet official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20250630     287.2     639.6   25.47             245 d ahead  BURNING
+     20250930     175.8     461.9   15.97             153 d ahead  not in cohort (< 250%)
+     20251231     117.2     387.3   17.39              61 d ahead  not in cohort (< 250%)
+     20260331     710.3    2305.1   13.13                too late  BURNING
+    alarms in these filings: bad-loan >= 3%: 20250630 25.47%, 20250930 15.97%, 20251231 17.39%, 20260331 13.13% | capital CET1 < 4.5%: 20260331 0.19%
+    in time (public 60 days after the report date, before the failure): tag 245 days ahead, bad-loan alarm 245 days ahead
 
   KENTLAND FS&LA (failed 20260710; 29 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20250630      39.2      63.7    0.00  not in cohort (< 250%)
-     20250930      75.3     119.8    0.00  not in cohort (< 250%)
-     20251231      90.4     142.2    0.00  not in cohort (< 250%)
-     20260331     137.5     213.6    0.00  not in cohort (< 250%)
+    cause: NOT CRE-RELATED - dissipation of assets and earnings, unsafe practices (OCC closure, Jul 2026; official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20250630      39.2      63.7    0.00             315 d ahead  not in cohort (< 250%)
+     20250930      75.3     119.8    0.00             223 d ahead  not in cohort (< 250%)
+     20251231      90.4     142.2    0.00             131 d ahead  not in cohort (< 250%)
+     20260331     137.5     213.6    0.00              41 d ahead  not in cohort (< 250%)
+    alarms in these filings: bad-loan >= 3%: none | capital CET1 < 4.5%: 20250930 1.03%, 20251231 0.00%, 20260331 0.00%
+    in time (public 60 days after the report date, before the failure): capital alarm 223 days ahead
 
   SMALL BUSINESS BANK (failed 20260717; 29 filings from 20190331)
-        as-of  refined%  incl_oo%     NA%  tag / reason
-     20250630      46.4     235.6    4.34  not in cohort (< 250%)
-     20250930     115.7     302.6    9.03  not in cohort (< 250%)
-     20251231     151.7     402.5   11.64  not in cohort (< 250%)
-     20260331     113.3     491.9   11.41  not in cohort (< 250%)
+    cause: CRE-DRIVEN - likely: losses and weak lending (CRE bad-loan rate about 11%), significantly undercapitalized (Fed orders; KBRA, Jul 2026; not yet official)
+        as-of  refined%  incl_oo%     NA%  T1 alt%         public  tag / reason
+     20250630      46.4     235.6    4.34             322 d ahead  not in cohort (< 250%)
+     20250930     115.7     302.6    9.03             230 d ahead  not in cohort (< 250%)
+     20251231     151.7     402.5   11.64             138 d ahead  not in cohort (< 250%)
+     20260331     113.3     491.9   11.41              48 d ahead  not in cohort (< 250%)
+    alarms in these filings: bad-loan >= 3%: 20250630 4.34%, 20250930 9.03%, 20251231 11.64%, 20260331 11.41% | capital CET1 < 4.5%: none
+    in time (public 60 days after the report date, before the failure): bad-loan alarm 322 days ahead
 
 --- FAILED-BANK SUMMARY ---
   N failed banks in file: 17 | N testable (a last-4 filing in the window with non-null refined): 11
   flagged BURNING/IGNITING in a last-4 filing: 3 ['SIGNATURE BANK', 'REPUBLIC BANK', 'COMMUNITY BANK AND TRUST - WEST GEORGIA']
   above 300% refined in a last-4 filing:      3 ['REPUBLIC BANK', 'METROPOLITAN CAPITAL B&T', 'COMMUNITY BANK AND TRUST - WEST GEORGIA']
   testable but caught by neither:             7 ['SILICON VALLEY BANK', 'FIRST REPUBLIC BANK', 'HEARTLAND TRI-STATE BANK', 'CITIZENS BANK', 'PULASKI SAVINGS BANK', 'KENTLAND FS&LA', 'SMALL BUSINESS BANK']
+  in time (B18: a filing counts once public, report date + 60 days, before the failure):
+    flagged BURNING/IGNITING: 3 ['SIGNATURE BANK (286 d)', 'REPUBLIC BANK (332 d)', 'COMMUNITY BANK AND TRUST - WEST GEORGIA (245 d)']
+    above 300% refined:        1 ['REPUBLIC BANK (332 d)']
+    testable but caught by neither in time: 8
   (counts above use filings from 20220331 on; before that, above 300% but untestable for tags: 3 ['THE FIRST STATE BANK', 'FIRST CITY BANK OF FLORIDA', 'ALMENA STATE BANK'])
+  NULL refined in all last-4 filings: 2 - highest Tier 1 stand-in (T1 alt, display only): FIRST NB OF LINDSAY 77.7%, SANTA ANNA NATIONAL BANK 43.9%
+
+--- BY CAUSE (FAILURE_CAUSES in wt5_common.py; a CRE watcher should be judged on the CRE-driven ones) ---
+  cause                                    banks testable  caught  missed  bad-loan alarm  capital alarm  any of these  in time  any in time
+  CRE-DRIVEN                                   4        3       2       1         3 of 4         3 of 4         3 of 3       1        2 of 3
+    missed by tags and 300%: ['SMALL BUSINESS BANK']; caught by an alarm: ['SMALL BUSINESS BANK']
+    in time: FIRST CITY BANK OF FLORIDA: bad-loan alarm 230 d ahead, capital alarm 230 d ahead; METROPOLITAN CAPITAL B&T: nothing in time; COMMUNITY BANK AND TRUST - WEST GEORGIA: tag 245 d ahead, bad-loan alarm 245 d ahead; SMALL BUSINESS BANK: bad-loan alarm 322 d ahead
+  OTHER CAUSE, CRE POSSIBLY CONTRIBUTING       4        2       2       0         1 of 4         2 of 4         2 of 2       2        2 of 2
+  NOT CRE-RELATED                              9        6       0       6         2 of 9         3 of 9         3 of 6       0        2 of 6
+  cause not yet researched                     0        0       0       0         0 of 0         0 of 0         0 of 0       0        0 of 0
+  (caught = BURNING/IGNITING or above 300% in a last-4 filing from 20220331; alarms = any of the last 4 filings, all 17 banks; in time = caught in a filing public (60 days after its report date) before the failure; labels not yet official: METROPOLITAN CAPITAL B&T (CRE-DRIVEN), COMMUNITY BANK AND TRUST - WEST GEORGIA (CRE-DRIVEN), SMALL BUSINESS BANK (CRE-DRIVEN))

@@ -4,7 +4,7 @@
 **Author:** Puvanat W. · **Period:** June–July 2026 · **Status:** Live monitoring system
 **Stack:** Python (pandas, requests), FDIC BankFind Suite API, SSGA ETF holdings data
 
-> **Note (October 2026):** this write-up describes the July 2026 version of the system (data through 2026Q1). Corrections to the original text and newer results, including a backtest of the warning tags, are in the addendum at the end. Current figures are in the README.
+> **Note (October and November 2026):** this write-up describes the July 2026 version of the system (data through 2026Q1). Corrections to the original text and newer results, including a backtest of the warning tags, are in the two addenda at the end; the November addendum replaces the October figures. Current figures are in the README.
 
 ---
 
@@ -117,3 +117,28 @@ Backtest limits: only today's KRE constituents are tested (survivorship), observ
 5. The extend-and-pretend explanation of the nonaccrual grind (abstract, §4.3) is a hypothesis consistent with the data, not something the data here test.
 
 **Tag rules have since been tightened.** BURNING now also requires a slope of at least the cohort median or 3 bp per quarter; a high level without that is SMOLDERING. IGNITING now also requires the level to be higher than in the prior quarter. Under the current rules the 2026Q2 cohort is 29 BURNING, 1 IGNITING, 8 SMOLDERING and 35 QUIET.
+
+---
+
+## Addendum — November 2026 update
+
+**What changed in the system.** Coverage is now all 167 KRE constituents (196 charters at 2026Q2). The daily volatility and bond-market readings were removed: the project observes and interprets CRE stress at the banks rather than timing markets, and those feeds said nothing about the loans. The dashboard now reads three things: the bank screen, a set of alarms on every name whatever its concentration (a CRE bad-loan rate of 3% or more, a CET1 ratio below the 4.5% minimum, and banks inside a group that are hot while the group's combined figure is not), and Trepp's monthly CMBS figures. The code is five files, and the data files are audited against their own rules at the start and end of every download.
+
+**Data corrections.** A check of every bank-to-company match against the bank's FDIC parent and size found three companies matched to another company's bank (Hilltop, Hope, FNB), and six mergers in which the surviving charter was the partner's, so the earlier quarters showed the partner rather than the listed company (SouthState, Flagstar, Columbia Banking, Banc of California, Beacon, Mechanics). Banks that companies owned and later merged away (42 banks) were also added for the quarters owned, dated from the Federal Reserve's ownership records. Each correction was a documented rebuild; no conclusion changed direction, but most figures in the October addendum moved and are replaced below.
+
+**Current figures (2026Q2, 165 measurable names).** Median refined concentration 237.9%; 34 names above 300% and 77 at or above 250%. On the measure the regulators have used since 2020 (Tier 1 capital plus the loan-loss allowance, counting CRE loans not secured by real estate) the counts are 41 and 81. Within the 250%+ cohort the rank correlation between concentration and nonaccrual slope is 0.06 (p ≈ 0.6), so the "different lists" result still holds among already-concentrated banks. The cohort's median nonaccrual rate is 0.57%, up from 0.14% in 2023Q2; the latest quarter's dip (0.60% → 0.57%) is within the range chance alone could produce.
+
+**Backtest, updated** (95% bootstrap intervals, resampling whole banks):
+
+| Comparison | Outcome | 4 quarters | 8 quarters |
+|---|---|---|---|
+| BURNING + IGNITING vs. rest of cohort | CRE net charge-offs (bp of CRE loans) | +5.0 [2.3, 8.2] | +6.1 [0.5, 15.7] |
+| BURNING + IGNITING vs. rest of cohort | Change in nonaccrual rate (bp) | −13.4 [−23.4, −6.5] | −15.5 [−33.9, +0.1] |
+| >300% vs. ≤300%, all names | Change in nonaccrual rate (bp) | +4.6 [0.1, 9.7] | +9.4 [1.2, 22.5] |
+| >300% vs. ≤300%, all names | CRE net charge-offs (bp) | +0.3 [−1.5, 2.5] | +1.7 [−2.5, 8.2] |
+
+The write-off comparison over 4 quarters is now the one main test; the rest are secondary. It stays clear after allowing for the 12 tests read together (1.2 to 10.6), and the flagged banks wrote off more in 13 of the 14 quarters tested; the 8-quarter result does not survive that allowance. These quarters cover one stress episode and overlap heavily (about 3.5 independent 4-quarter windows), so each new quarter from the 2026Q3 data on is logged as an out-of-sample result.
+
+**Failed banks, counted only once a filing was public** (60 days after its report date): the tags flagged Signature Bank, Republic Bank and Community Bank & Trust – West Georgia 245 to 332 days before they failed. Of the four failures attributed to CRE lending, three were caught in time by a tag or an alarm; Small Business Bank, which the tags missed, had a bad-loan rate above 3% almost a year before it failed. Failure causes now come from FDIC and Treasury Inspector General reviews; the three 2026 failures are labelled provisionally until their reviews are published.
+
+**Corrections to the October addendum:** its figures (33 and 73 names, r = 0.015, +6.7 and +9.3 bp, 0.15% in 2023Q2) were computed before the data corrections above and are replaced by the figures in this addendum.
