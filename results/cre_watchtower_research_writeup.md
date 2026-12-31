@@ -4,7 +4,9 @@
 **Author:** Puvanat S. · **Period:** June–July 2026 · **Status:** Live monitoring system
 **Stack:** Python (pandas, requests), FDIC BankFind Suite API, SSGA ETF holdings data
 
-> **Note (October and November 2026):** this write-up describes the July 2026 version of the system (data through 2026Q1). Corrections to the original text and newer results, including a backtest of the warning tags, are in the two addenda at the end; the November addendum replaces the October figures. Current figures are in the README.
+> **Newer version:** the current results are in the [2026 Q3 write-up](cre_watchtower_2026Q3_writeup.md). This page is kept as history, and its figures are out of date.
+>
+> **Note (October and November 2026):** this write-up describes the July 2026 version of the system (data through 2026Q1). Corrections to the original text and newer results, including a backtest of the warning tags, are in the two addenda at the end; the November addendum replaces the October figures. Current figures are in the README and the 2026 Q3 write-up.
 
 ---
 

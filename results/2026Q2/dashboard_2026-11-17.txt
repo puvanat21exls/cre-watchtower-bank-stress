@@ -1,0 +1,57 @@
+
+### Run Date: 2026-11-17
+================ STATUS DASHBOARD ================
+
+--- BANKS (20260630) ---
+N KRE names: 167 (2 null refined_conc, kept null)
+QUARTER COVERAGE: 167 names have a 20260630 row, 169 had a 20260331 row (98.8%; line 95%); missing at 20260630: 2 ['NORTHFIELD BANCORP INC', 'WEBSTER FINANCIAL CORP']
+Leverage-ratio names (no risk-based capital, so never scored; stand-in = CRE loans / Tier 1 capital, display only, never in the counts, tags or backtest): 2 of the 2 null names - CAPITOL FEDERAL FINANCIAL IN 204.0% (regulators' basis 199.6%), COMMUNITY TRUST BANCORP INC 165.0% (regulators' basis 154.4%); above 300% on the stand-in: 0
+  (Tier 1 is smaller than total capital - at the 194 scored banks this quarter total capital is a median 1.08x Tier 1 (middle 90% 1.05-1.15x) - so the stand-in reads about 8% higher than the official measure would)
+>300% refined: 34 | watch 250-300%: 43
+Regulators' basis (refined + CRE loans not secured by real estate, over Tier 1 capital + loan-loss allowance, SR 20-8; display only, never in the counts, tags or backtest): N scored 167 of 167 | >300%: 41 (refined 34) | >=250%: 81 (refined 77)
+  names on another tier than refined (11): AXOS FINANCIAL INC 187.9% -> 318.4%, BANC OF CALIFORNIA INC 291.3% -> 309.8%, BUSINESS FIRST BANCSHARES 240.6% -> 254.8%, CAPITOL FEDERAL FINANCIAL IN NULL -> 199.6%, COLUMBIA BANKING SYSTEM INC 291.9% -> 302.9%, COMMUNITY TRUST BANCORP INC NULL -> 154.4%, ORRSTOWN FINL SERVICES INC 299.9% -> 312.8%, QCR HOLDINGS INC 290.5% -> 300.1%, THIRD COAST BANCSHARES INC 235.8% -> 312.1%, TOWNE BANK 248.9% -> 283.6%, UNITED BANKSHARES INC 299.4% -> 308.3%
+Top 10 by refined concentration (incl_oo alongside):
+  FIVE STAR BANCORP                            | refined  536.4% | incl_oo  639.8%
+  HINGHAM INSTITUTION FOR SVGS                 | refined  524.8% | incl_oo  552.1%
+  KEARNY FINANCIAL CORP/MD                     | refined  513.9% | incl_oo  526.9%
+  NORTHEAST BANK                               | refined  464.3% | incl_oo  504.6%
+  CONNECTONE BANCORP INC                       | refined  438.7% | incl_oo  545.4%
+  GREAT SOUTHERN BANCORP INC                   | refined  437.8% | incl_oo  462.2%
+  PROVIDENT FINANCIAL SERVICES                 | refined  421.8% | incl_oo  525.7%
+  PEAPACK GLADSTONE FINL CORP                  | refined  405.9% | incl_oo  444.2%
+  CARTER BANKSHARES INC                        | refined  395.0% | incl_oo  422.7%
+  OCEANFIRST FINANCIAL CORP                    | refined  384.2% | incl_oo  455.9%
+
+--- SLOPES (nonaccrual trend, cohort >=250% refined) ---
+BURNING (taking losses now): 31 | IGNITING (bad loans starting to rise): 1 | top 3: BANC OF CALIFORNIA INC, PREFERRED BANK/LOS ANGELES, SHORE BANCSHARES INC
+Likely mergers this quarter, every name (CRE loans moved more than 30%, so its figures compare a combined bank with the old one's history): FIRSTSUN CAPITAL BANCORP +143% (below 250%), OCEANFIRST FINANCIAL CORP +60% (BURNING), BURKE + HERBERT FINANCIAL SE +47% (BURNING), CVB FINANCIAL CORP +40% (QUIET), COMMUNITY WEST BANCSHARES +38% (QUIET)
+Bad-loan rate fell at 39 of 77 cohort banks since 20260331 - why (written off = charge-offs >= 50% of the fall): left bad-loan list (not a write-off) 28; likely merger 2; loan book grew 4; written off 5 (BEACON FINANCIAL CORP, COLUMBIA FINANCIAL INC, EAGLE BANCORP INC, FIRST FINANCIAL CORP, METROPOLITAN BANK HOLDING CO)
+Cohort median nonaccrual 20260331 -> 20260630: 0.599% -> 0.565% (-3.3 bp, N paired 77/77; band +/-5 bp)
+  chance range, this quarter (L7, resampling the banks; display only): -3.3 bp, 95% range [-13.2, +9.5]; a range that includes 0 means the change could be chance
+  chance range, slow reading: +11.7 bp, 95% range [-8.4, +34.9] | direct change over 3 quarters on today's 250%+ group: +11.1 bp, 95% range [-2.9, +26.2]
+Slow reading, last 3 quarters added up: +11.7 bp -> RISING (same +/-5 bp band; catches a slow rise one quarter at a time misses)
+LOADED (QUIET but above 300%: high fuel, no fire yet; how often such banks caught fire: see `backtest`): 13 - FIVE STAR BANCORP 536%, NORTHEAST BANK 464%, GREAT SOUTHERN BANCORP INC 438%, COLUMBIA FINANCIAL INC 350%, MECHANICS BANCORP A 340%, BAR HARBOR BANKSHARES 335%, WAFD INC 332%, MID PENN BANCORP INC 328%, HANMI FINANCIAL CORPORATION 315%, TRICO BANCSHARES 315%, NB BANCORP INC 314%, CALIFORNIA BANCORP 313%, S + T BANCORP INC 309%
+Tag check (backtest C8, flagged minus rest, 4q / 8q): same starting level -19.8 / -12.3 bp; with write-offs added back -8.1 / -5.3 bp; IGNITING alone N 11 obs, median +1.8 / +23.2 bp (details: `backtest`)
+
+--- ALARMS (every KRE name, whatever its concentration) ---
+Bad-loan alarm (CRE bad-loan rate >= 3%): 5 of 167 names with a rate: FLAGSTAR BANK NA 7.38%, TRIUMPH FINANCIAL INC 4.94%, BANC OF CALIFORNIA INC 4.24%, AMALGAMATED FINANCIAL CORP 4.14%, LIVE OAK BANCSHARES INC 3.78%
+Capital alarm (CET1 ratio < 4.5%, each bank checked on its own): 0 of 194 banks with a CET1 ratio (2 on the leverage-ratio rule report none, not checked): none
+Hidden hot spots (a bank inside one of the 9 multi-bank companies is above 300% refined or has bad loans >= 3%, while the company's combined figure isn't): 4
+  INTERNATIONAL BANCSHARES CRP: International Bank of Commerce (cert 25679) 4.42% bad loans, company combined 1.43% bad loans
+  POPULAR INC: Popular Bank (cert 34967) 310.59% refined, company combined 139.39% refined
+  QCR HOLDINGS INC: Community State Bank (cert 18272) 379.17% refined, company combined 290.54% refined
+  QCR HOLDINGS INC: Guaranty Bank (cert 58892) 385.89% refined, company combined 290.54% refined
+Failure causes not yet official: 3 of 17 labelled - METROPOLITAN CAPITAL B&T (failed 2026-01-30), COMMUNITY BANK AND TRUST - WEST GEORGIA (failed 2026-05-01), SMALL BUSINESS BANK (failed 2026-07-17); look for FDIC Inspector General reviews and update FAILURE_CAUSES. No label yet: none (of 17 failed banks)
+
+--- TREPP: CMBS DELINQUENCY AND SPECIAL SERVICING (2026-09, N=13 months from 2025-09, 12 backfill) ---
+Change over 6 months (from 2026-03): delinquency +0.47 pp | office +0.45 pp | special servicing +0.49 pp
+Change over 12 months (from 2025-09): delinquency +0.79 pp | office +1.03 pp | special servicing +0.84 pp
+Now: delinquency 8.02% | office 12.16% | special servicing 11.49%
+Workout gap (special servicing rate minus delinquency rate; the two groups of loans only partly overlap): 3.47 pp | MoM -0.10 pp
+Trend (last 3-month avg vs previous 3: 3.42 vs 3.67 pp, band +/-0.20 pp): NARROWING
+
+--- OVERALL SIGNALS ---
+BANKS : STABLE | slow (3 quarters): RISING
+ALARMS: bad-loan >= 3%: 5 | capital CET1 < 4.5%: 0 | hidden hot spots: 4
+TREPP : NARROWING
+==================================================
