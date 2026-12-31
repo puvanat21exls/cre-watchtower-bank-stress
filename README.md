@@ -17,7 +17,7 @@ With cheap 2021-vintage CRE loans maturing into the 2026–2027 "maturity wall" 
 * **The Concentration Landscape:** The median regional bank holds a refined CRE concentration of **243.1%**. **35 banks (21%)** exceed the interagency 300% supervisory concentration guidance, and **74 banks (45%)** sit at or above the 250% watch line. On the regulators' own current basis (below) the counts are **40** and **80**.
 * **Exposure $\neq$ Deterioration ($r = -0.02$):** Within the flagged cohort ($\ge 250\%$, n = 74), the Spearman rank correlation between concentration level and nonaccrual deterioration slope is $r = -0.02$ ($p \approx 0.87$). Among these 74 banks there is no clear link between *how* concentrated a bank is and its current bad-loan trend. Over time concentration does matter: quiet banks above 300% were flagged within a year far more often than those at 250–300% (45% against 17%, below).
 * **Bad Loans: No Clear Change Lately (0.13% in 2023Q2, 0.55% in 2026Q3):** For the 74 concentrated banks, the median nonaccrual rate was 0.13% in 2023Q2 and 0.55% in 2026Q3 (no 95% range is worked out for that longer change). Neither the latest quarter (−1.9 bp, 95% range −11.5 to +7.0) nor the last three quarters (+8.9 bp, −5.8 to +22.3) shows a clear change. A higher level reached this slowly is *consistent with* loan extension activity ("extend & pretend") spreading recognition over time; the data here do not prove that mechanism.
-* **Flagged Banks Write Off More (backtest):** Banks tagged BURNING or IGNITING went on to record **higher CRE net charge-offs** than other concentrated banks: **+5.0 bp** over the next 4 quarters (95% interval 2.3 to 8.2), still clear after allowing for the 24 tests run (0.9 to 11.8), and higher in 13 of the 14 quarters tested. The first new quarter agrees (+11.8 bp, 2.0 to 30.1), but it is only partly unseen data. Details below.
+* **Flagged Banks Write Off More (backtest):** Banks tagged *High vs peers, trending up* or *Low vs peers, turning up* went on to record **higher CRE net charge-offs** than other concentrated banks: **+5.0 bp** over the next 4 quarters (95% interval 2.3 to 8.2), still clear after allowing for the 24 tests run (0.9 to 11.8), and higher in 13 of the 14 quarters tested. The first new quarter agrees (+11.8 bp, 2.0 to 30.1), but it is only partly unseen data. Details below.
 * **Foreclosures Can Hide Behind a Falling Bad-Loan Rate:** Foreclosed CRE property is not in the nonaccrual rate. It rose from $1,164m to $1,408m in the quarter across all 167 companies. At Bank OZK, nonaccrual CRE loans fell from $231m to $45m while foreclosed property rose from $288m to $416m. Foreclosure also takes a loan out of the concentration figure, but the effect is small: adding all foreclosed CRE property back would move none of the 164 companies across 250% or 300%. The project keeps tracking foreclosed property and paper losses on bonds every quarter, beside the main figures.
 
 ![Median CRE nonaccrual rate of the 74 concentrated banks, 2019Q1 to 2026Q3](results/charts/2_bad_loans_over_time.png)
@@ -61,14 +61,16 @@ Each bank then receives a tag (2026Q3 counts in brackets):
 
 | Tag | Meaning | Rule |
 |---|---|---|
-| **BURNING** (31) | Taking losses now | Nonaccrual level at or above the cohort median **and** slope above zero and at least the cohort median slope or 3 bp/quarter |
-| **IGNITING** (1) | Bad loans starting to rise | Level below the median, slope in the cohort's top quarter, and level up versus the prior quarter |
-| **SMOLDERING** (6) | High bad loans, not rising fast | Level at or above the median, slope flat, falling or slow |
-| **QUIET** (36) | Exposed, bad loans low and steady | Everything else in the cohort |
+| **High vs peers, trending up** (31) | Taking losses now | Nonaccrual level at or above the cohort median **and** slope above zero and at least the cohort median slope or 3 bp/quarter |
+| **Low vs peers, turning up** (1) | Bad loans starting to rise | Level below the median, slope in the cohort's top quarter, and level up versus the prior quarter |
+| **High vs peers** (6) | High bad loans, not rising fast | Level at or above the median, slope flat, falling or slow |
+| **No bad-loan flag** (36) | Exposed, bad loans low and steady | Everything else in the cohort |
 
-BURNING is a ranking, not a danger level: it compares a bank with the middle of its own group, so some banks can read BURNING even in calm times, and with a low bad-loan rate. In 2026Q3, 19 of the 31 BURNING banks have a bad-loan rate below 1%, and only 3 reach the alarm's fixed 3% line.
+"Peers" means the other banks at 250% or more. Until 2026-12-30 these tags were called BURNING, IGNITING, SMOLDERING and QUIET, and the 300% note below was called LOADED; the rules are unchanged. The published 2026Q3 files (write-up, watchlist, backtest, dashboard and charts) keep the old names.
 
-A QUIET bank above 300% is marked **LOADED** (15 at 2026Q3): high fuel, no fire yet. In the backtest, 45% of LOADED banks were tagged BURNING or IGNITING within 4 quarters, against 17% of QUIET banks at 250–300% (difference +28 points, 95% interval 16 to 41).
+*High vs peers, trending up* is a ranking, not a danger level: it compares a bank with the middle of its own group, so some banks get it even in calm times, and with a low bad-loan rate. In 2026Q3, 19 of the 31 banks with this tag have a bad-loan rate below 1%, and only 3 reach the alarm's fixed 3% line.
+
+A bank with no bad-loan flag but above 300% gets the note **Over 300%, no bad-loan flag** (15 at 2026Q3): high fuel, no fire yet. In the backtest, 45% of these banks were tagged *High vs peers, trending up* or *Low vs peers, turning up* within 4 quarters, against 17% of banks with no bad-loan flag at 250–300% (difference +28 points, 95% interval 16 to 41).
 
 ### 4. Dashboard
 
@@ -100,8 +102,8 @@ The new quarter agrees but is not a fully independent test: three of its four ou
 
 | Test | Outcome | 4 quarters | 8 quarters |
 |---|---|---|---|
-| BURNING + IGNITING vs. rest of the cohort | CRE net charge-offs (bp of CRE loans) | +5.4 [2.7, 8.8] | +8.0 [2.2, 17.3] |
-| BURNING + IGNITING vs. rest of the cohort | Change in nonaccrual rate (bp) | −13.6 [−24.3, −7.6] | −21.1 [−34.3, −4.3] |
+| Flagged (the first two tags) vs. rest of the cohort | CRE net charge-offs (bp of CRE loans) | +5.4 [2.7, 8.8] | +8.0 [2.2, 17.3] |
+| Flagged (the first two tags) vs. rest of the cohort | Change in nonaccrual rate (bp) | −13.6 [−24.3, −7.6] | −21.1 [−34.3, −4.3] |
 | $>300\%$ vs. $\le 300\%$, all banks | Change in nonaccrual rate (bp) | +4.8 [0.2, 9.7] | +9.6 [1.1, 22.8] |
 | $>300\%$ vs. $\le 300\%$, all banks | CRE net charge-offs (bp) | +0.6 [−1.4, 2.8] | +1.9 [−2.1, 9.2] |
 
@@ -111,7 +113,7 @@ After allowing for the 24 tests (three main tests and three simpler rules, on tw
 
 **Reading it:** flagged banks' bad-loan share falls compared with the others' while their write-offs run higher. The tag marks banks in the *loss-taking phase*: the damage is being booked, not still building. The plain 300% rule points to banks whose bad loans grow more, but it does not separate who takes losses.
 
-**Failed banks:** of 20 FDIC failures since 2020, 14 are testable for the tags. Counting a filing only once it was public (60 days after its report date), the tags flagged **5** before they failed: Signature Bank (286 days ahead), Republic Bank (332), Community Bank & Trust – West Georgia (245), Tioga-Franklin (265) and Nano Banc (300). None of those five is attributed mainly to CRE lending. Three failures are, and no tag caught any of them in time: First City Bank of Florida (2020, before the tags can be tested) and Small Business Bank were caught by an alarm, 230 and 322 days ahead. United Fidelity was tagged QUIET until one filing took its bad-loan rate from 0.06% to 76.9%, too late to count; only the plain 300% line pointed to it in time (271 days). Silicon Valley Bank and First Republic were **not** flagged, as expected: they failed from deposit runs and interest-rate losses, not CRE. (Causes come mostly from FDIC, Treasury and Federal Reserve reviews; three of the 2026 failures are labelled provisionally until their reviews are published: Small Business Bank, Nano Banc and United Fidelity.)
+**Failed banks:** of 20 FDIC failures since 2020, 14 are testable for the tags. Counting a filing only once it was public (60 days after its report date), the tags flagged **5** before they failed: Signature Bank (286 days ahead), Republic Bank (332), Community Bank & Trust – West Georgia (245), Tioga-Franklin (265) and Nano Banc (300). None of those five is attributed mainly to CRE lending. Three failures are, and no tag caught any of them in time: First City Bank of Florida (2020, before the tags can be tested) and Small Business Bank were caught by an alarm, 230 and 322 days ahead. United Fidelity was tagged *No bad-loan flag* until one filing took its bad-loan rate from 0.06% to 76.9%, too late to count; only the plain 300% line pointed to it in time (271 days). Silicon Valley Bank and First Republic were **not** flagged, as expected: they failed from deposit runs and interest-rate losses, not CRE. (Causes come mostly from FDIC, Treasury and Federal Reserve reviews; three of the 2026 failures are labelled provisionally until their reviews are published: Small Business Bank, Nano Banc and United Fidelity.)
 
 **Limits:** only companies in the index since July 2026 are tested (survivorship); observations from the same bank overlap, so the 14 quarters of the fixed period hold about 3.5 independent windows; the sample covers one stress episode; figures include amendments banks made before the data were downloaded.
 
@@ -137,18 +139,18 @@ Earnings and tax relief are left out, which makes this look worse than it would 
 
 ---
 
-## 📋 Current Watchlist (2026Q3: the first five of 74 concentrated banks in display order, and the one IGNITING bank)
+## 📋 Current Watchlist (2026Q3: the first five of 74 concentrated banks in display order, and the one *Low vs peers, turning up* bank)
 
 | # | Bank | Refined conc. | Nonaccrual | Slope (bp/qtr) | Tag |
 |---|---|---|---|---|---|
-| 1 | Banc of California | 268.1% | 4.93% | +34.5 | BURNING |
-| 2 | Preferred Bank (Los Angeles) | 344.2% | 3.95% | +28.1 | BURNING |
-| 3 | Shore Bancshares | 319.3% | 1.90% | +14.8 | BURNING |
-| 4 | Flagstar Bank | 322.1% | 7.58% | +63.6 | BURNING |
-| 5 | Beacon Financial | 329.6% | 0.90% | +6.6 | BURNING |
-| 29 | Southern Missouri Bancorp | 277.8% | 0.54% | +6.2 | IGNITING (the only one) |
+| 1 | Banc of California | 268.1% | 4.93% | +34.5 | High vs peers, trending up |
+| 2 | Preferred Bank (Los Angeles) | 344.2% | 3.95% | +28.1 | High vs peers, trending up |
+| 3 | Shore Bancshares | 319.3% | 1.90% | +14.8 | High vs peers, trending up |
+| 4 | Flagstar Bank | 322.1% | 7.58% | +63.6 | High vs peers, trending up |
+| 5 | Beacon Financial | 329.6% | 0.90% | +6.6 | High vs peers, trending up |
+| 29 | Southern Missouri Bancorp | 277.8% | 0.54% | +6.2 | Low vs peers, turning up (the only one) |
 
-The full list of all 74 banks, in the same display order, with the regulators' basis and the LOADED and merger notes, is in `results/watchlist_2026Q3.csv`.
+The full list of all 74 banks, in the same display order, with the regulators' basis and the 300% and merger notes, is in `results/watchlist_2026Q3.csv` (under the old tag names).
 
 > Tags are mechanical screens computed from public FDIC Call Report filings. They describe a pattern in reported numbers, not an opinion on any bank's soundness, and they are not investment advice.
 
